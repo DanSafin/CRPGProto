@@ -237,10 +237,20 @@ void ProcessCombatSequence(Registry& registry, GridMap& gameMap, CombatState& cu
 		currentTimeline = runTurnBasedSystem(registry);
 		if (currentTimeline.empty()) return;
 
+		for (Entity entity : currentTimeline)
+		{
+			if (auto* stats = registry.getCombatStats(entity))
+				stats->hasAttacked = false;
+			if (auto* move = registry.getMovement(entity))
+				move->currentPoints = move->maxPoints;
+		}
+
 		activeTurnIndex = 0;
 
 		Entity firstUp = currentTimeline[activeTurnIndex];
-		if (registry.getCombatStats(firstUp)->archetype == "Pendekar" || registry.getCombatStats(firstUp)->archetype == "Laksamana")
+		auto* firstStats = registry.getCombatStats(firstUp);
+
+		if (firstStats && (firstStats->faction == Faction::PLAYER))
 			currentState = CombatState::PLAYER_TURN;
 		else
 			currentState = CombatState::AI_TURN;
@@ -300,7 +310,7 @@ void ProcessCombatSequence(Registry& registry, GridMap& gameMap, CombatState& cu
 		auto it = std::find_if(currentTimeline.begin(), currentTimeline.end(), [&](Entity e)
 			{
 				auto* cStats = registry.getCombatStats(e);
-				return cStats && cStats->archetype == "Pendekar";
+				return cStats && cStats->faction == Faction::PLAYER;
 			});
 
 		if (it != currentTimeline.end())
@@ -339,7 +349,7 @@ void ProcessCombatSequence(Registry& registry, GridMap& gameMap, CombatState& cu
 		{
 			Entity nextUp = currentTimeline[activeTurnIndex];
 			auto* nextStats = registry.getCombatStats(nextUp);
-			if (nextStats->archetype == "Pendekar" || nextStats->archetype == "Laksamana")
+			if (nextStats->faction == Faction::PLAYER)
 				currentState = CombatState::PLAYER_TURN;
 			else
 				currentState = CombatState::AI_TURN;

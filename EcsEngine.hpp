@@ -27,7 +27,7 @@ public:
 
 	void assignPosition(Entity entity, int x, int y);
 	void assignHealth(Entity entity, int hp);
-	void assignCombatStats(Entity entity, const std::string& name, int semangat, const std::string& arch, bool isCombatant = false);
+	void assignCombatStats(Entity entity, const std::string& name, int semangat, const std::string& arch, Faction faction = Faction::NEUTRAL);
 	void assignMovement(Entity entity, int maxSteps);
 
 	PositionComponent* getPosition(Entity entity);

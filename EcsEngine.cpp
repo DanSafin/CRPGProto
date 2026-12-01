@@ -12,9 +12,9 @@ void Registry::assignHealth(Entity entity, int hp)
 	healthComponents[entity] = HealthComponent{ hp,hp };
 }
 
-void Registry::assignCombatStats(Entity entity, const std::string& name, int semangat, const std::string& arch, bool isCombatant)
+void Registry::assignCombatStats(Entity entity, const std::string& name, int semangat, const std::string& arch, Faction faction)
 {
-	combatStatsComponents[entity] = CombatStatsComponent{ name, semangat, arch, false, isCombatant };
+	combatStatsComponents[entity] = CombatStatsComponent{ name, semangat, arch, false, faction };
 }
 
 void Registry::assignMovement(Entity entity, int maxSteps)
@@ -47,7 +47,7 @@ std::vector<Entity> Registry::getCombatants() const
 	std::vector<Entity> combatants;
 	for (const auto& [entity, stats] : combatStatsComponents)
 	{
-		if (!stats.isCombatant) continue;
+		if (stats.faction == Faction::NEUTRAL) continue;
 		auto hp = healthComponents.find(entity);
 		if (hp != healthComponents.end() && hp->second.isDead) continue;
 		combatants.push_back(entity);

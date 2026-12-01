@@ -69,7 +69,7 @@ int main()
 	Registry registry;
 
 	Entity player1 = registry.createEntity();
-	registry.assignCombatStats(player1, "Hang Tuah", 18, "Pendekar", true);
+	registry.assignCombatStats(player1, "Hang Tuah", 18, "Pendekar", Faction::PLAYER);
 	registry.assignPosition(player1, 1, 1);
 	registry.assignHealth(player1, 120);
 	registry.assignWeapon(player1, "Lembing", 3, 3);
@@ -80,7 +80,7 @@ int main()
 	gameMap.getTile(1, 1)->isOccupied = true; // Set initial footprint map vacancy status
 
 	Entity enemy1 = registry.createEntity();
-	registry.assignCombatStats(enemy1, "Megat Seri Rama", 14, "Lanun Captain", true);
+	registry.assignCombatStats(enemy1, "Megat Seri Rama", 14, "Lanun Captain", Faction::ENEMY);
 	registry.assignPosition(enemy1, 4, 3);
 	registry.assignHealth(enemy1, 200);
 	registry.assignWeapon(enemy1, "Keris", 2, 1);
@@ -128,6 +128,7 @@ int main()
 			auto* eh = registry.getHealth(enemy1);
 			ph->currentHp = ph->maxHp;
 			eh->currentHp = eh->maxHp;
+			ph->isDead = false;
 			eh->isDead = false;
 
 			playerMove->currentPoints = playerMove->maxPoints;
@@ -258,12 +259,12 @@ int main()
 
 			auto* enemyHealth = registry.getHealth(enemy1);
 			auto* playerHealth = registry.getHealth(player1);
-			if (playerHealth && !playerHealth->isDead && playerHealth->currentHp <= 0)
+			if (playerHealth && playerHealth->isDead)
 			{
 				std::cout << "\n[SCENE] Defeat..." << std::endl;
 				activeScene = GameScene::GAME_OVER;
 			}
-			else if (enemyHealth && !enemyHealth->isDead && enemyHealth->currentHp <= 0)
+			else if (enemyHealth && enemyHealth->isDead)
 			{
 				std::cout << "\n[SCENE] Victory! Returning to world map..." << std::endl;
 				gameMap.getTile(enemyPos->x, enemyPos->y)->isOccupied = false;

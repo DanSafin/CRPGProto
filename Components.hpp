@@ -10,6 +10,13 @@ enum class GameScene
 	GAME_OVER
 };
 
+enum class Faction
+{
+	PLAYER,
+	ENEMY,
+	NEUTRAL
+};
+
 struct Point2D
 {
 	int x = 0;
@@ -38,7 +45,8 @@ struct CombatStatsComponent
 	int semangat = 10;
 	std::string archetype;
 	bool hasAttacked = false;
-	bool isCombatant = false;
+	//bool isCombatant = false;
+	Faction faction = Faction::NEUTRAL;
 };
 
 enum class CombatState
