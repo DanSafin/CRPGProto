@@ -266,7 +266,6 @@ int main()
 			else if (enemyHealth && !enemyHealth->isDead && enemyHealth->currentHp <= 0)
 			{
 				std::cout << "\n[SCENE] Victory! Returning to world map..." << std::endl;
-				enemyHealth->isDead = true;
 				gameMap.getTile(enemyPos->x, enemyPos->y)->isOccupied = false;
 				activeScene = GameScene::EXPLORATION;
 			}
