@@ -230,8 +230,6 @@ void ProcessCombatSequence(Registry& registry, GridMap& gameMap, CombatState& cu
 	{
 	case CombatState::ROUND_START:
 	{
-		//TO DO: reset movement points and hasAttcked bool
-
 		std::cout << "\n=== [STATE: ROUND_START] Gathering all combatants from the grid... ===" << std::endl;
 
 		currentTimeline = runTurnBasedSystem(registry);
@@ -259,43 +257,6 @@ void ProcessCombatSequence(Registry& registry, GridMap& gameMap, CombatState& cu
 
 	case CombatState::PLAYER_TURN:
 	{
-		//Entity activeEntity = currentTimeline[activeTurnIndex];
-		//auto* stats = registry.getCombatStats(activeEntity);
-
-		//Entity enemy = 0;
-		//auto it = std::find_if(currentTimeline.begin(), currentTimeline.end(), [&](Entity e)
-		//	{
-		//		auto* cStats = registry.getCombatStats(e);
-		//		return cStats && cStats->archetype == "Lanun Captain";
-		//	});
-
-		//if (it != currentTimeline.end())
-		//	enemy = *it;
-
-		//auto* enemyPos = registry.getPosition(enemy);
-
-		//int targetWalkX = (enemyPos) ? enemyPos->x - 1 : 4;
-		//int targetWalkY = (enemyPos) ? enemyPos->y : 3;
-
-		//std::cout << "\n>>> [STATE: PLAYER_TURN] Active Hero: " << stats->name << " <<<" << std::endl;
-
-		////MovementSystem(registry, gameMap, activeEntity, 4, 3);
-		//if (enemy != 0)
-		//{
-		//	CombatDamageSystem(registry, activeEntity, enemy);
-		//}
-
-		////activeTurnIndex++;
-		//if (activeTurnIndex >= currentTimeline.size())
-		//	currentState = CombatState::ROUND_END;
-		//else
-		//{
-		//	Entity nextUp = currentTimeline[activeTurnIndex];
-		//	if (registry.getCombatStats(nextUp)->archetype == "Lanun Captain")
-		//		currentState = CombatState::AI_TURN;
-		//	else
-		//		currentState = CombatState::PLAYER_TURN;
-		//}
 		break;
 	}
 
@@ -304,44 +265,36 @@ void ProcessCombatSequence(Registry& registry, GridMap& gameMap, CombatState& cu
 		Entity activeEntity = currentTimeline[activeTurnIndex];
 		auto* stats = registry.getCombatStats(activeEntity);
 		auto* enemyPos = registry.getPosition(activeEntity);
-		auto* enemyMove = registry.getMovement(activeEntity);
 
-		Entity player = 0;
 		auto it = std::find_if(currentTimeline.begin(), currentTimeline.end(), [&](Entity e)
 			{
 				auto* cStats = registry.getCombatStats(e);
 				return cStats && cStats->faction == Faction::PLAYER;
 			});
 
+		if (stats)
+			std::cout << "\n>>> [STATE: AI_TURN] Active Enemy: " << stats->name << " <<<" << std::endl;
+
 		if (it != currentTimeline.end())
-			player = *it;
-		auto* playerPos = registry.getPosition(player);
-
-		std::cout << "\n>>> [STATE: AI_TURN] Active Enemy: " << stats->name << " <<<" << std::endl;
-
-		if (enemyPos && playerPos)
 		{
-			int nextX = enemyPos->x;
-			int nextY = enemyPos->y;
+			Entity player = *it;
+			auto* playerPos = registry.getPosition(player);
 
-			if (nextX != playerPos->x)
-				nextX += (playerPos->x > nextX) ? 1 : -1;
-			else if (nextY != playerPos->y)
-				nextY += (playerPos->y > nextY) ? 1 : -1;
-
-			CombatMovementSystem(registry, gameMap, activeEntity, nextX, nextY);
-
-
-			auto* freshEnemyPos = registry.getPosition(activeEntity);
-			auto* freshPlayerPos = registry.getPosition(player);
-
-			if (freshEnemyPos && freshPlayerPos)
+			if (enemyPos && playerPos)
 			{
+				int nextX = enemyPos->x;
+				int nextY = enemyPos->y;
+
+				if (nextX != playerPos->x)
+					nextX += (playerPos->x > nextX) ? 1 : -1;
+				else if (nextY != playerPos->y)
+					nextY += (playerPos->y > nextY) ? 1 : -1;
+
+				CombatMovementSystem(registry, gameMap, activeEntity, nextX, nextY);
 				CombatDamageSystem(registry, activeEntity, player);
 			}
 		}
 
-		enemyMove->currentPoints = enemyMove->maxPoints;
 		activeTurnIndex++;
 		if (activeTurnIndex >= currentTimeline.size())
 			currentState = CombatState::ROUND_END;
