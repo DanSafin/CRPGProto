@@ -143,6 +143,8 @@ int main()
 	{
 		Vector2 mousePos = GetMousePosition();
 		Point2D hoveredTile = ScreenToGrid(mousePos);
+		std::vector<Entity> livingenemy = registry.getLivingEntitiesByFaction(Faction::ENEMY);
+
 
 		switch (activeScene)
 		{
@@ -222,25 +224,39 @@ int main()
 			
 			if (currentphase == CombatState::PLAYER_TURN)
 			{
+				bool foundTarget = false;
+				Entity targetEnemy = 0;
+
+				for (Entity e : livingenemy)
+				{
+					auto* pos = registry.getPosition(e);
+					if (pos && hoveredTile.x == pos->x && hoveredTile.y == pos->y)
+					{
+						targetEnemy = e;
+						foundTarget = true;
+						break;
+					}
+				}
+
 				if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
 				{
-					if (CheckCollisionPointRec(mousePos, endTrnBttn))
+					if (CheckCollisionPointRec(mousePos, endTrnBttn)) //End turn
 					{
 						EndTrn();
 					}
-					else if (CheckCollisionPointRec(mousePos, attackBtn))
+					else if (CheckCollisionPointRec(mousePos, attackBtn)) //Attack Button
 					{
 						isAttackStanceActive = !isAttackStanceActive;
 						std::cout << "[UI COMMAND] Attack Stance toggled! State: "
 							<< (isAttackStanceActive ? "READY" : "OFF") << std::endl;
 					}
-					else if (isAttackStanceActive && enemyPos != nullptr && hoveredTile.x == enemyPos->x && hoveredTile.y == enemyPos->y)
+					else if (isAttackStanceActive && foundTarget) //Attack enemy
 					{
-						CombatDamageSystem(registry, gameMap, player1, enemy1);
+						CombatDamageSystem(registry, gameMap, player1, targetEnemy);
 						isAttackStanceActive = false;
 						playerStats->hasAttacked = true;
 					}
-					else if (hoveredTile.x >= 0 && hoveredTile.x < gameMap.getWidth() &&
+					else if (hoveredTile.x >= 0 && hoveredTile.x < gameMap.getWidth() && //Move
 						hoveredTile.y >= 0 && hoveredTile.y < gameMap.getHeight())
 					{
 						std::cout << "\n[COMMAND] Click Detected! Dispatched to destination: ["
@@ -257,7 +273,6 @@ int main()
 
 			ProcessCombatSequence(registry, gameMap, currentphase, combatants, activeturnindex);
 
-			std::vector<Entity> livingenemy = registry.getLivingEntitiesByFaction(Faction::ENEMY);
 			auto* playerHealth = registry.getHealth(player1);
 			if (playerHealth && playerHealth->isDead)
 			{
