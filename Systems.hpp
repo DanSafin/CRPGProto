@@ -21,5 +21,5 @@ std::vector<int> ComputeReachable(GridMap& map, int startX, int startY, int maxS
 void CombatMovementSystem(Registry& registry, GridMap& gameMap, Entity entity, int targetX, int targetY);
 void ExplorationMovementSystem(Registry& registry, GridMap& gameMap, Entity& entity, int targetX, int targetY);
 std::vector<Entity> runTurnBasedSystem(Registry& registry);
-void CombatDamageSystem(Registry& registry, Entity attacker, Entity target);
+void CombatDamageSystem(Registry& registry, GridMap& gameMap, Entity attacker, Entity target);
 void ProcessCombatSequence(Registry& registry, GridMap& gameMap, CombatState& currentState, std::vector<Entity>& currentTimeline, size_t& activeTurnIndex);

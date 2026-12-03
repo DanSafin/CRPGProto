@@ -170,7 +170,7 @@ std::vector<Entity> runTurnBasedSystem(Registry& registry)
 	return combatants;
 }
 
-void CombatDamageSystem(Registry& registry, Entity attacker, Entity target)
+void CombatDamageSystem(Registry& registry, GridMap& gameMap, Entity attacker, Entity target)
 {
 	auto* attackerStats = registry.getCombatStats(attacker);
 	auto* attackerPos = registry.getPosition(attacker);
@@ -221,6 +221,12 @@ void CombatDamageSystem(Registry& registry, Entity attacker, Entity target)
 	{
 		std::cout << "DEFEATED! " << targetStats->name << " has collapsed onto the tactical grid." << std::endl;
 		targetHealth->isDead = true;
+		Tile* targetTile = gameMap.getTile(targetPos->x, targetPos->y);
+		if (!targetTile)
+		{
+			return;
+		}
+		targetTile->isOccupied = false;
 	}
 }
 
@@ -291,7 +297,7 @@ void ProcessCombatSequence(Registry& registry, GridMap& gameMap, CombatState& cu
 					nextY += (playerPos->y > nextY) ? 1 : -1;
 
 				CombatMovementSystem(registry, gameMap, activeEntity, nextX, nextY);
-				CombatDamageSystem(registry, activeEntity, player);
+				CombatDamageSystem(registry, gameMap, activeEntity, player);
 			}
 		}
 
@@ -302,7 +308,7 @@ void ProcessCombatSequence(Registry& registry, GridMap& gameMap, CombatState& cu
 		{
 			Entity nextUp = currentTimeline[activeTurnIndex];
 			auto* nextStats = registry.getCombatStats(nextUp);
-			if (nextStats->faction == Faction::PLAYER)
+			if (nextStats && nextStats->faction == Faction::PLAYER)
 				currentState = CombatState::PLAYER_TURN;
 			else
 				currentState = CombatState::AI_TURN;

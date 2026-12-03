@@ -236,7 +236,7 @@ int main()
 					}
 					else if (isAttackStanceActive && enemyPos != nullptr && hoveredTile.x == enemyPos->x && hoveredTile.y == enemyPos->y)
 					{
-						CombatDamageSystem(registry, player1, enemy1);
+						CombatDamageSystem(registry, gameMap, player1, enemy1);
 						isAttackStanceActive = false;
 						playerStats->hasAttacked = true;
 					}
@@ -257,17 +257,16 @@ int main()
 
 			ProcessCombatSequence(registry, gameMap, currentphase, combatants, activeturnindex);
 
-			auto* enemyHealth = registry.getHealth(enemy1);
+			std::vector<Entity> livingenemy = registry.getLivingEntitiesByFaction(Faction::ENEMY);
 			auto* playerHealth = registry.getHealth(player1);
 			if (playerHealth && playerHealth->isDead)
 			{
 				std::cout << "\n[SCENE] Defeat..." << std::endl;
 				activeScene = GameScene::GAME_OVER;
 			}
-			else if (enemyHealth && enemyHealth->isDead)
+			else if (livingenemy.empty())
 			{
 				std::cout << "\n[SCENE] Victory! Returning to world map..." << std::endl;
-				gameMap.getTile(enemyPos->x, enemyPos->y)->isOccupied = false;
 				activeScene = GameScene::EXPLORATION;
 			}
 			break;

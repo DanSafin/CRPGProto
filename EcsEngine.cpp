@@ -65,6 +65,19 @@ std::vector<Entity> Registry::getActors() const
 	return actors;
 }
 
+std::vector<Entity> Registry::getLivingEntitiesByFaction(Faction faction) const
+{
+	std::vector<Entity> factionlist;
+	for (const auto& [entity, stats] : combatStatsComponents)
+	{
+		if (stats.faction != faction) continue;
+		auto hp = healthComponents.find(entity);
+		if (hp != healthComponents.end() && hp->second.isDead) continue;
+		factionlist.push_back(entity);
+	}
+	return factionlist;
+}
+
 void Registry::assignWeapon(Entity entity, const std::string& name, int bonusDmg, int range)
 {
 	weaponComponents[entity] = WeaponComponent{ name, bonusDmg, range };
