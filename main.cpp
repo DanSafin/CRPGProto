@@ -407,7 +407,7 @@ int main()
 						std::cout << "[UI NARRATIVE] Option choice pressed index: " << i << std::endl;
 
 						// Condition Check: Does this choice path demand immediate combat deployment? [CP1]
-						if (currentNode.options[i].triggersCombat && !registry.getHealth(enemy1)->isDead)
+						if (currentNode.options[i].triggersCombat && !livingenemy.empty())
 						{
 							std::cout << "[SCENE TRANSITION] Hostile node option selected! Engaging tactical combat..." << std::endl;
 							currentphase = CombatState::ROUND_START;
