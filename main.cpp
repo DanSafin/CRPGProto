@@ -150,40 +150,36 @@ int main()
 		{
 		case GameScene::EXPLORATION:
 		{
-			bool enemyAlive = !registry.getHealth(enemy1)->isDead;
 
-			if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+			if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && playerPos)
 			{
 				if (hoveredTile.x >= 0 && hoveredTile.x < gameMap.getWidth() &&
 					hoveredTile.y >= 0 && hoveredTile.y < gameMap.getHeight())
 				{
-					if (playerPos)
-					{
-						ExplorationMovementSystem(registry, gameMap, player1, hoveredTile.x, hoveredTile.y);
-					}
+					ExplorationMovementSystem(registry, gameMap, player1, hoveredTile.x, hoveredTile.y);
 				}
 
-				if (enemyAlive && playerPos && enemyPos)
+				for (Entity e : livingenemy)
 				{
-					int mandist = std::abs(enemyPos->x - playerPos->x) + std::abs(enemyPos->y - playerPos->y);
+					auto* pos = registry.getPosition(e);
+					if (!pos) continue;
 
+					int mandist = std::abs(pos->x - playerPos->x) + std::abs(pos->y - playerPos->y);
 					if (mandist <= 2)
 					{
 						std::cout << "\n[AMBUSH TRIGGERED] Enemy spotted you! Locking grid cells and initiating combat initiative timeline..." << std::endl;
 
 						currentphase = CombatState::ROUND_START;
 						activeScene = GameScene::COMBAT;
+						break;
 					}
 				}
+					
 			}
 
-			if (IsKeyPressed(KEY_SPACE) && enemyAlive)
+			if (IsKeyPressed(KEY_SPACE) && !livingenemy.empty())
 			{
 				std::cout << "\n[SCENE] Entering combat matrix..." << std::endl;
-				/*registry.getPosition(player1)->x = 1;
-				registry.getPosition(player1)->y = 1;
-				registry.getPosition(enemy1)->x = 4;
-				registry.getPosition(enemy1)->y = 3;*/
 
 				currentphase = CombatState::ROUND_START;
 				activeScene = GameScene::COMBAT;

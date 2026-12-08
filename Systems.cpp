@@ -37,7 +37,7 @@ void DrawIsometricTile(int x, int y, Color tileColor)
 	DrawLineV(left, top, DARKGRAY);
 }
 
-std::vector<int> ComputeReachable(GridMap& map, int startX, int startY, int maxSteps)
+std::vector<int> ComputeReachable(GridMap& map, int startX, int startY, int maxSteps) //BFS
 {
 	std::vector<int> dist(map.getWidth() * map.getHeight(), -1);
 	std::queue<Point2D> toVisit;
