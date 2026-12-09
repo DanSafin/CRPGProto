@@ -27,6 +27,8 @@ struct PositionComponent
 {
 	int x = 0;
 	int y = 0;
+	int startx = 0;
+	int starty = 0;
 
 	float renderX = -1.0f;
 	float renderY = -1.0f;

@@ -87,6 +87,15 @@ int main()
 	registry.assignMovement(enemy1, 2);
 	gameMap.getTile(4, 3)->isOccupied = true;
 	auto* enemyPos = registry.getPosition(enemy1);
+
+	Entity enemy2 = registry.createEntity();
+	registry.assignCombatStats(enemy2, "Mat", 14, "Lanun", Faction::ENEMY);
+	registry.assignPosition(enemy2, 5, 4);
+	registry.assignHealth(enemy2, 100);
+	registry.assignWeapon(enemy2, "Lembing", 1, 3);
+	registry.assignMovement(enemy2, 3);
+	gameMap.getTile(5, 4)->isOccupied = true;
+	auto* enemy2Pos = registry.getPosition(enemy2);
 	
 
 	Entity npc1 = registry.createEntity();
@@ -112,28 +121,34 @@ int main()
 
 	auto resetGame = [&]()
 		{
-			// free old tiles
+			std::vector<Entity> livingEnemy = registry.getEntitiesByFaction(Faction::ENEMY);
+			
+			// player block
 			gameMap.getTile(playerPos->x, playerPos->y)->isOccupied = false;
-			gameMap.getTile(enemyPos->x, enemyPos->y)->isOccupied = false;
-
 			playerPos->x = 1; playerPos->y = 1;
-			enemyPos->x = 4;  enemyPos->y = 3;
 			playerPos->renderX = playerPos->renderY = -1.0f; // snaps to target next draw
-			enemyPos->renderX = enemyPos->renderY = -1.0f;
-
 			gameMap.getTile(1, 1)->isOccupied = true;
-			gameMap.getTile(4, 3)->isOccupied = true;
-
 			auto* ph = registry.getHealth(player1);
-			auto* eh = registry.getHealth(enemy1);
 			ph->currentHp = ph->maxHp;
-			eh->currentHp = eh->maxHp;
 			ph->isDead = false;
-			eh->isDead = false;
-
 			playerMove->currentPoints = playerMove->maxPoints;
 			playerStats->hasAttacked = false;
 			isAttackStanceActive = false;
+
+			//enemy block
+			for (Entity e : livingEnemy)
+			{
+				auto* pos = registry.getPosition(e);
+				
+				gameMap.getTile(pos->x, pos->y)->isOccupied = false;
+				pos->x = pos->startx; pos->y = pos->starty;
+				pos->renderX = pos->renderY = -1.0f;
+				gameMap.getTile(pos->startx, pos->starty)->isOccupied = true;
+				auto* eh = registry.getHealth(e);
+				eh->currentHp = eh->maxHp;
+				eh->isDead = false;
+			}
+			
 			activeturnindex = 0;
 			currentphase = CombatState::ROUND_START;
 			activeScene = GameScene::EXPLORATION;
@@ -472,7 +487,7 @@ int main()
 				Vector2 smoothPixelPos = { pos->renderX, pos->renderY };
 
 				Color actorColor = BLUE;
-				if (stats->archetype == "Lanun Captain")
+				if (stats->faction == Faction::ENEMY)
 				{
 					actorColor = RED;
 				}

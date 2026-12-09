@@ -4,7 +4,7 @@ Entity Registry::createEntity() { return nextEntityId++; }
 
 void Registry::assignPosition(Entity entity, int x, int y)
 {
-	positionComponents[entity] = PositionComponent{ x, y , -1.0f, -1.0f };
+	positionComponents[entity] = PositionComponent{ x, y , x, y, -1.0f, -1.0f };
 }
 
 void Registry::assignHealth(Entity entity, int hp)
@@ -63,6 +63,17 @@ std::vector<Entity> Registry::getActors() const
 		actors.push_back(entity);
 	}
 	return actors;
+}
+
+std::vector<Entity> Registry::getEntitiesByFaction(Faction faction) const
+{
+	std::vector<Entity> factionlist;
+	for (const auto& [entity, stats] : combatStatsComponents)
+	{
+		if (stats.faction != faction) continue;
+		factionlist.push_back(entity);
+	}
+	return factionlist;
 }
 
 std::vector<Entity> Registry::getLivingEntitiesByFaction(Faction faction) const

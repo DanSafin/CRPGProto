@@ -36,6 +36,7 @@ public:
 	MovementComponent* getMovement(Entity entity);
 	std::vector<Entity> getCombatants() const;
 	std::vector<Entity> getActors() const;
+	std::vector<Entity> getEntitiesByFaction(Faction faction) const;
 	std::vector<Entity> getLivingEntitiesByFaction(Faction faction) const;
 	void assignWeapon(Entity entity, const std::string& name, int bonusDmg, int range);
 	WeaponComponent* getWeapon(Entity entity);

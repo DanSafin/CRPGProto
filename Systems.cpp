@@ -271,33 +271,37 @@ void ProcessCombatSequence(Registry& registry, GridMap& gameMap, CombatState& cu
 		Entity activeEntity = currentTimeline[activeTurnIndex];
 		auto* stats = registry.getCombatStats(activeEntity);
 		auto* enemyPos = registry.getPosition(activeEntity);
+		auto* enemyHealth = registry.getHealth(activeEntity);
 
-		auto it = std::find_if(currentTimeline.begin(), currentTimeline.end(), [&](Entity e)
-			{
-				auto* cStats = registry.getCombatStats(e);
-				return cStats && cStats->faction == Faction::PLAYER;
-			});
-
-		if (stats)
-			std::cout << "\n>>> [STATE: AI_TURN] Active Enemy: " << stats->name << " <<<" << std::endl;
-
-		if (it != currentTimeline.end())
+		if (enemyHealth && !enemyHealth->isDead)
 		{
-			Entity player = *it;
-			auto* playerPos = registry.getPosition(player);
+			auto it = std::find_if(currentTimeline.begin(), currentTimeline.end(), [&](Entity e)
+				{
+					auto* cStats = registry.getCombatStats(e);
+					return cStats && cStats->faction == Faction::PLAYER;
+				});
 
-			if (enemyPos && playerPos)
+			if (stats)
+				std::cout << "\n>>> [STATE: AI_TURN] Active Enemy: " << stats->name << " <<<" << std::endl;
+
+			if (it != currentTimeline.end())
 			{
-				int nextX = enemyPos->x;
-				int nextY = enemyPos->y;
+				Entity player = *it;
+				auto* playerPos = registry.getPosition(player);
 
-				if (nextX != playerPos->x)
-					nextX += (playerPos->x > nextX) ? 1 : -1;
-				else if (nextY != playerPos->y)
-					nextY += (playerPos->y > nextY) ? 1 : -1;
+				if (enemyPos && playerPos)
+				{
+					int nextX = enemyPos->x;
+					int nextY = enemyPos->y;
 
-				CombatMovementSystem(registry, gameMap, activeEntity, nextX, nextY);
-				CombatDamageSystem(registry, gameMap, activeEntity, player);
+					if (nextX != playerPos->x)
+						nextX += (playerPos->x > nextX) ? 1 : -1;
+					else if (nextY != playerPos->y)
+						nextY += (playerPos->y > nextY) ? 1 : -1;
+
+					CombatMovementSystem(registry, gameMap, activeEntity, nextX, nextY);
+					CombatDamageSystem(registry, gameMap, activeEntity, player);
+				}
 			}
 		}
 
