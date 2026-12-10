@@ -86,7 +86,6 @@ int main()
 	registry.assignWeapon(enemy1, "Keris", 2, 1);
 	registry.assignMovement(enemy1, 2);
 	gameMap.getTile(4, 3)->isOccupied = true;
-	auto* enemyPos = registry.getPosition(enemy1);
 
 	Entity enemy2 = registry.createEntity();
 	registry.assignCombatStats(enemy2, "Mat", 14, "Lanun", Faction::ENEMY);
@@ -95,7 +94,6 @@ int main()
 	registry.assignWeapon(enemy2, "Lembing", 1, 3);
 	registry.assignMovement(enemy2, 3);
 	gameMap.getTile(5, 4)->isOccupied = true;
-	auto* enemy2Pos = registry.getPosition(enemy2);
 	
 
 	Entity npc1 = registry.createEntity();
@@ -115,8 +113,6 @@ int main()
 
 	//DialogueSystem
 	std::vector<DialogueNode> dialogueTree;
-	std::vector<std::string> dialogueLines;
-	size_t currentLineIndex = 0;
 	int currentDialogueNodeIndex = 0;
 
 	auto resetGame = [&]()
