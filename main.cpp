@@ -121,14 +121,14 @@ int main()
 
 	auto resetGame = [&]()
 		{
-			std::vector<Entity> livingEnemy = registry.getEntitiesByFaction(Faction::ENEMY);
+			std::vector<Entity> enemyList = registry.getEntitiesByFaction(Faction::ENEMY);
 			
 			// player block
 			gameMap.getTile(playerPos->x, playerPos->y)->isOccupied = false;
 			playerPos->x = 1; playerPos->y = 1;
 			playerPos->renderX = playerPos->renderY = -1.0f; // snaps to target next draw
 			gameMap.getTile(1, 1)->isOccupied = true;
-			auto* ph = registry.getHealth(player1);
+			auto* ph = registry.getHealth(player1); 
 			ph->currentHp = ph->maxHp;
 			ph->isDead = false;
 			playerMove->currentPoints = playerMove->maxPoints;
@@ -136,17 +136,27 @@ int main()
 			isAttackStanceActive = false;
 
 			//enemy block
-			for (Entity e : livingEnemy)
+			for (Entity e : enemyList) //free enemy tiles
 			{
 				auto* pos = registry.getPosition(e);
-				
+				if (!pos) continue;
 				gameMap.getTile(pos->x, pos->y)->isOccupied = false;
+			}
+
+			for (Entity e : enemyList) //reset start position
+			{
+				auto* pos = registry.getPosition(e);
+				if (!pos) continue;
+				
 				pos->x = pos->startx; pos->y = pos->starty;
 				pos->renderX = pos->renderY = -1.0f;
 				gameMap.getTile(pos->startx, pos->starty)->isOccupied = true;
-				auto* eh = registry.getHealth(e);
-				eh->currentHp = eh->maxHp;
-				eh->isDead = false;
+
+				if (auto* eh = registry.getHealth(e))
+				{
+					eh->currentHp = eh->maxHp;
+					eh->isDead = false;
+				}
 			}
 			
 			activeturnindex = 0;
