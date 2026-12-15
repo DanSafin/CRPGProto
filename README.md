@@ -2,10 +2,6 @@
 
 A turn-based isometric tactical RPG prototype set in the Malacca Sultanate, built from scratch in **C++20** with **raylib**. Explore a grid map, talk to NPCs through branching dialogue, and fight pirates in tile-based combat.
 
-<!-- TODO: add a 5-10 second GIF here (exploration -> dialogue -> a fight). Example:
-![Gameplay](docs/gameplay.gif)
--->
-
 ## Features
 
 - **Isometric grid map** with obstacles, tile occupancy, and smooth interpolated movement
@@ -39,17 +35,14 @@ A turn-based isometric tactical RPG prototype set in the Malacca Sultanate, buil
 
 ## Building
 
-**Requirements:** Windows, Visual Studio 2022 (Desktop development with C++ workload), and raylib.
+**Requirements:** Windows and Visual Studio 2022 with the **Desktop development with C++** workload.
 
 1. Clone the repository.
 2. Open `YourProject.sln` in Visual Studio.
-3. _[How raylib is provided: see below]_
-4. Check **Project > Properties > C/C++ > Language > C++ Language Standard** is set to **ISO C++20**.
-5. Select the **x64** platform and a **Debug** or **Release** configuration, then press **F5**.
+3. Select the **x64** platform and the **Debug** or **Release** configuration.
+4. Build and run with **F5**. raylib is restored automatically through NuGet on the first build.
 
-**Requirements:** a C++20 compiler and [raylib](https://www.raylib.com/).
-
-**Steps:** _[fill in for Visual Studio / CMake]_
+If the build reports missing raylib files, right-click the solution and choose **Restore NuGet Packages**.
 
 ## Project structure
 
@@ -68,9 +61,6 @@ A turn-based isometric tactical RPG prototype set in the Malacca Sultanate, buil
 - Larger map with multiple encounters
 - Move more logic out of `main.cpp` into dedicated modules
 
-## Credits
-
-<!-- TODO: list every asset you did not make, with author, source link, and license. -->
 
 _No third-party assets yet._
 
