@@ -53,14 +53,6 @@ int main()
 	InitWindow(windowWidth, windowHeight, "Malacca Kingdom CRPG - Prototype Sandbox");
 	SetTargetFPS(60);
 	
-	// Animation stuff
-	//Texture2D playerTex = LoadTexture("assets/640x480/Idle/Body/Front_Idle_Body_0001.PNG");
-	Texture2D playerIdle = LoadTexture("assets/x640p_Spritesheets/Idle_Body.PNG");
-	Texture2D playerRun = LoadTexture("assets/x640p_Spritesheets/Run_Body.PNG");
-
-	float animFrameTimer = 0.0f;
-	int currentAnimFrame = 0;
-
 	// Initialize our dynamic map layer database
 	GridMap gameMap(10, 10);
 	gameMap.setObstacle(4, 1, TileType::OBSTACLE);
@@ -123,7 +115,6 @@ int main()
 			gameMap.getTile(playerPos->x, playerPos->y)->isOccupied = false;
 			playerPos->x = 1; playerPos->y = 1;
 			playerPos->renderX = playerPos->renderY = -1.0f; // snaps to target next draw
-			gameMap.getTile(1, 1)->isOccupied = true;
 			auto* ph = registry.getHealth(player1); 
 			ph->currentHp = ph->maxHp;
 			ph->isDead = false;
@@ -155,6 +146,7 @@ int main()
 				}
 			}
 			
+			gameMap.getTile(1, 1)->isOccupied = true;
 			activeturnindex = 0;
 			currentphase = CombatState::ROUND_START;
 			activeScene = GameScene::EXPLORATION;
@@ -501,54 +493,8 @@ int main()
 				{
 					actorColor = YELLOW;
 				}
-
-				if (stats->archetype == "Pendekar")
-				{
-					float distanceToTarget = std::abs(targetPixelPos.x - pos->renderX) + std::abs(targetPixelPos.y - pos->renderY);
-
-					bool isMoving = (distanceToTarget > 1.0f);
-					Texture2D activeSheet = isMoving ? playerRun : playerIdle;
-
-					animFrameTimer += GetFrameTime();
-					if (animFrameTimer >= 0.05f)
-					{
-						animFrameTimer = 0.0f;
-						currentAnimFrame = (currentAnimFrame + 1) % 24;
-					}
-
-					float frameWidth = (float)(activeSheet.width) / 6.0f;
-					float frameHeight = (float)(activeSheet.height) / 4.0f;
-
-					int rowIndex = currentAnimFrame % 4;
-					int colIndex = currentAnimFrame / 4;
-
-					Rectangle sourceRect =
-					{
-						(float)colIndex * frameWidth,
-						(float)rowIndex * frameHeight,
-						frameWidth,
-						frameHeight
-					};
-
-					float desiredHeight = 130.0f;
-					float desiredWidth = desiredHeight * (frameWidth / frameHeight);
-
-					// 3. Destination: Map it over your smooth visual frame interpolation vectors [CP2]
-					Rectangle destRect = {
-						smoothPixelPos.x,
-						smoothPixelPos.y,
-						desiredWidth,
-						desiredHeight
-					};
-
-					// 4. Center Offset Origin: Automatically centers the 32x32 bounding box over the tile slot center [CP2]
-					Vector2 originOffset = { desiredWidth / 2.0f, desiredHeight * 0.85f };
-
-					// 5. GPU render pass executing structural downscale matrices dynamically [CP2]
-					DrawTexturePro(activeSheet, sourceRect, destRect, originOffset, 0.0f, WHITE);
-				}
-				else
-					DrawCircleV(smoothPixelPos, 10.0f, actorColor);
+					
+				DrawCircleV(smoothPixelPos, 10.0f, actorColor);
 				DrawText(stats->name.c_str(), smoothPixelPos.x - 20, smoothPixelPos.y - 25, 12, BLACK);
 
 				//Drawing Health bar
@@ -567,8 +513,6 @@ int main()
 
 		EndDrawing();
 	}
-	UnloadTexture(playerIdle);
-	UnloadTexture(playerRun);
 
 	CloseWindow();
 	return 0;
