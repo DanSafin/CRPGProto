@@ -48,6 +48,7 @@ struct CombatStatsComponent
 	std::string archetype;
 	bool hasAttacked = false;
 	//bool isCombatant = false;
+	Faction defFaction = Faction::NEUTRAL; // default faction
 	Faction faction = Faction::NEUTRAL;
 };
 

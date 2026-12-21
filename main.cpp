@@ -61,7 +61,7 @@ int main()
 	Registry registry;
 
 	Entity player1 = registry.createEntity();
-	registry.assignCombatStats(player1, "Hang Tuah", 18, "Pendekar", Faction::PLAYER);
+	registry.assignCombatStats(player1, "Hang Tuah", 18, "Pendekar", Faction::PLAYER, Faction::PLAYER);
 	registry.assignPosition(player1, 1, 1);
 	registry.assignHealth(player1, 120);
 	registry.assignWeapon(player1, "Lembing", 3, 3);
@@ -72,7 +72,7 @@ int main()
 	gameMap.getTile(1, 1)->isOccupied = true; // Set initial footprint map vacancy status
 
 	Entity enemy1 = registry.createEntity();
-	registry.assignCombatStats(enemy1, "Megat Seri Rama", 14, "Lanun Captain", Faction::ENEMY);
+	registry.assignCombatStats(enemy1, "Megat Seri Rama", 14, "Lanun Captain", Faction::ENEMY, Faction::ENEMY);
 	registry.assignPosition(enemy1, 4, 3);
 	registry.assignHealth(enemy1, 200);
 	registry.assignWeapon(enemy1, "Keris", 2, 1);
@@ -80,7 +80,7 @@ int main()
 	gameMap.getTile(4, 3)->isOccupied = true;
 
 	Entity enemy2 = registry.createEntity();
-	registry.assignCombatStats(enemy2, "Mat", 14, "Lanun", Faction::ENEMY);
+	registry.assignCombatStats(enemy2, "Mat", 14, "Lanun", Faction::ENEMY, Faction::ENEMY);
 	registry.assignPosition(enemy2, 5, 4);
 	registry.assignHealth(enemy2, 100);
 	registry.assignWeapon(enemy2, "Lembing", 1, 3);
@@ -92,6 +92,7 @@ int main()
 	registry.assignPosition(npc1, 1, 3);
 	registry.assignHealth(npc1, 50);
 	registry.assignCombatStats(npc1, "Kroni", 2, "Kroni");
+	registry.assignMovement(npc1, 1);
 	gameMap.getTile(1, 3)->isOccupied = true;
 	auto* npcPos = registry.getPosition(npc1);
 
@@ -144,6 +145,8 @@ int main()
 					eh->currentHp = eh->maxHp;
 					eh->isDead = false;
 				}
+				if (auto* stats = registry.getCombatStats(e))
+					stats->faction = stats->defFaction;
 			}
 			
 			gameMap.getTile(1, 1)->isOccupied = true;
@@ -423,6 +426,7 @@ int main()
 						if (currentNode.options[i].triggersCombat && !livingenemy.empty())
 						{
 							std::cout << "[SCENE TRANSITION] Hostile node option selected! Engaging tactical combat..." << std::endl;
+							registry.getCombatStats(npc1)->faction = Faction::ENEMY;
 							currentphase = CombatState::ROUND_START;
 							activeScene = GameScene::COMBAT; // Turn on turn-based battle limits instantly! [CP1]
 						}

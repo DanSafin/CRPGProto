@@ -12,9 +12,9 @@ void Registry::assignHealth(Entity entity, int hp)
 	healthComponents[entity] = HealthComponent{ hp,hp };
 }
 
-void Registry::assignCombatStats(Entity entity, const std::string& name, int semangat, const std::string& arch, Faction faction)
+void Registry::assignCombatStats(Entity entity, const std::string& name, int semangat, const std::string& arch, Faction defFaction, Faction faction)
 {
-	combatStatsComponents[entity] = CombatStatsComponent{ name, semangat, arch, false, faction };
+	combatStatsComponents[entity] = CombatStatsComponent{ name, semangat, arch, false, defFaction, faction };
 }
 
 void Registry::assignMovement(Entity entity, int maxSteps)
