@@ -17,6 +17,11 @@ enum class Faction
 	NEUTRAL
 };
 
+enum class SpeakerComponent
+{
+	TALKABLE
+};
+
 struct Point2D
 {
 	int x = 0;

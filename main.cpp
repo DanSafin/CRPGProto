@@ -93,6 +93,7 @@ int main()
 	registry.assignHealth(npc1, 50);
 	registry.assignCombatStats(npc1, "Kroni", 2, "Kroni");
 	registry.assignMovement(npc1, 1);
+	registry.assignSpeaker(npc1);
 	gameMap.getTile(1, 3)->isOccupied = true;
 	auto* npcPos = registry.getPosition(npc1);
 
@@ -107,6 +108,7 @@ int main()
 	//DialogueSystem
 	std::vector<DialogueNode> dialogueTree;
 	int currentDialogueNodeIndex = 0;
+	Entity currentSpeaker = 0;
 
 	auto resetGame = [&]()
 		{
@@ -160,6 +162,7 @@ int main()
 		Vector2 mousePos = GetMousePosition();
 		Point2D hoveredTile = ScreenToGrid(mousePos);
 		std::vector<Entity> livingenemy = registry.getLivingEntitiesByFaction(Faction::ENEMY);
+		std::vector<Entity> talkablenpcs = registry.getTalkable();
 
 
 		switch (activeScene)
@@ -203,15 +206,19 @@ int main()
 
 			if (IsKeyPressed(KEY_Z))
 			{
-				if (playerPos && npcPos)
+				for (Entity e : talkablenpcs)
 				{
-					int dist = std::abs(npcPos->x - playerPos->x) + std::abs(npcPos->y - playerPos->y);
+					auto* pos = registry.getPosition(e);
+					if (!pos) continue;
 
+					int dist = std::abs(pos->x - playerPos->x) + std::abs(pos->y - playerPos->y);
 					if (dist <= 1)
 					{
 						dialogueTree = BuildDialogueTree();
 						currentDialogueNodeIndex = 0;
+						currentSpeaker = e;
 						activeScene = GameScene::DIALOGUE;
+						break;
 					}
 				}
 			}
@@ -426,7 +433,8 @@ int main()
 						if (currentNode.options[i].triggersCombat && !livingenemy.empty())
 						{
 							std::cout << "[SCENE TRANSITION] Hostile node option selected! Engaging tactical combat..." << std::endl;
-							registry.getCombatStats(npc1)->faction = Faction::ENEMY;
+							if (auto* stats = registry.getCombatStats(currentSpeaker))
+								stats->faction = Faction::ENEMY;
 							currentphase = CombatState::ROUND_START;
 							activeScene = GameScene::COMBAT; // Turn on turn-based battle limits instantly! [CP1]
 						}

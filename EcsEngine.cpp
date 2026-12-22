@@ -22,6 +22,16 @@ void Registry::assignMovement(Entity entity, int maxSteps)
 	movementComponents[entity] = MovementComponent{ maxSteps, maxSteps };
 }
 
+void Registry::assignWeapon(Entity entity, const std::string& name, int bonusDmg, int range)
+{
+	weaponComponents[entity] = WeaponComponent{ name, bonusDmg, range };
+}
+
+void Registry::assignSpeaker(Entity entity)
+{
+	speakerComponents[entity] = SpeakerComponent::TALKABLE;
+}
+
 PositionComponent* Registry::getPosition(Entity entity)
 {
 	return positionComponents.contains(entity) ? &positionComponents[entity] : nullptr;
@@ -89,12 +99,17 @@ std::vector<Entity> Registry::getLivingEntitiesByFaction(Faction faction) const
 	return factionlist;
 }
 
-void Registry::assignWeapon(Entity entity, const std::string& name, int bonusDmg, int range)
-{
-	weaponComponents[entity] = WeaponComponent{ name, bonusDmg, range };
-}
-
 WeaponComponent* Registry::getWeapon(Entity entity)
 {
 	return weaponComponents.contains(entity) ? &weaponComponents[entity] : nullptr;
+}
+
+std::vector<Entity> Registry::getTalkable() const
+{
+	std::vector<Entity> speakerlist;
+	for (const auto& [entity, talkable] : speakerComponents)
+	{
+		speakerlist.push_back(entity);
+	}
+	return speakerlist;
 }

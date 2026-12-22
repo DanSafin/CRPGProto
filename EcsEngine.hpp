@@ -19,6 +19,7 @@ private:
 	std::unordered_map<Entity, CombatStatsComponent> combatStatsComponents;
 	std::unordered_map<Entity, WeaponComponent> weaponComponents;
 	std::unordered_map<Entity, MovementComponent> movementComponents;
+	std::unordered_map<Entity, SpeakerComponent> speakerComponents;
 
 public:
 	Registry() = default;
@@ -29,6 +30,8 @@ public:
 	void assignHealth(Entity entity, int hp);
 	void assignCombatStats(Entity entity, const std::string& name, int semangat, const std::string& arch, Faction defFaction = Faction::NEUTRAL, Faction faction = Faction::NEUTRAL);
 	void assignMovement(Entity entity, int maxSteps);
+	void assignWeapon(Entity entity, const std::string& name, int bonusDmg, int range);
+	void assignSpeaker(Entity entity);
 
 	PositionComponent* getPosition(Entity entity);
 	HealthComponent* getHealth(Entity entity);
@@ -38,6 +41,6 @@ public:
 	std::vector<Entity> getActors() const;
 	std::vector<Entity> getEntitiesByFaction(Faction faction) const;
 	std::vector<Entity> getLivingEntitiesByFaction(Faction faction) const;
-	void assignWeapon(Entity entity, const std::string& name, int bonusDmg, int range);
 	WeaponComponent* getWeapon(Entity entity);
+	std::vector<Entity> getTalkable() const;
 };
