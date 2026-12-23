@@ -95,7 +95,6 @@ int main()
 	registry.assignMovement(npc1, 1);
 	registry.assignSpeaker(npc1);
 	gameMap.getTile(1, 3)->isOccupied = true;
-	auto* npcPos = registry.getPosition(npc1);
 
 	std::vector<Entity> combatants = registry.getCombatants();
 	size_t activeturnindex = 0;
@@ -204,7 +203,7 @@ int main()
 				activeScene = GameScene::COMBAT;
 			}
 
-			if (IsKeyPressed(KEY_Z))
+			if (IsKeyPressed(KEY_Z) && playerPos)
 			{
 				for (Entity e : talkablenpcs)
 				{

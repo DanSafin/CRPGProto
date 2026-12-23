@@ -109,6 +109,8 @@ std::vector<Entity> Registry::getTalkable() const
 	std::vector<Entity> speakerlist;
 	for (const auto& [entity, talkable] : speakerComponents)
 	{
+		auto hp = healthComponents.find(entity);
+		if (hp != healthComponents.end() && hp->second.isDead) continue;
 		speakerlist.push_back(entity);
 	}
 	return speakerlist;
